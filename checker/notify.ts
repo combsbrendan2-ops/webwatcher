@@ -1,5 +1,5 @@
 import { Resend } from 'resend';
-import webpush from 'web-push';
+import { setVapidDetails, sendNotification } from 'web-push';
 import type { Alert } from '@/lib/types';
 import type { Notifier } from './run';
 
@@ -61,7 +61,7 @@ export function createNotifier(deps: NotifierDeps): Notifier {
 /** Real senders: Resend for email, web-push (VAPID) for push. Reads env at call time. */
 export function createEnvNotifier(listSubs: () => Promise<PushSub[]>, deleteSub: (endpoint: string) => Promise<void>): Notifier {
   const resend = new Resend(process.env.RESEND_API_KEY);
-  webpush.setVapidDetails(
+  setVapidDetails(
     process.env.VAPID_SUBJECT!,
     process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
     process.env.VAPID_PRIVATE_KEY!,
@@ -77,7 +77,7 @@ export function createEnvNotifier(listSubs: () => Promise<PushSub[]>, deleteSub:
       if (error) throw new Error(error.message);
     },
     sendPush: async (sub, payload) => {
-      await webpush.sendNotification(sub, payload);
+      await sendNotification(sub, payload);
     },
     listSubs,
     deleteSub,
