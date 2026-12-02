@@ -67,8 +67,11 @@ export default function PushToggle() {
     setBusy('test');
     try {
       const result = await sendTestNotification();
-      if (result.ok) toast(`Test sent to ${result.subs} device${result.subs === 1 ? '' : 's'} and email.`);
-      else toast(result.error, 'error');
+      if (!result.ok) return toast(result.error, 'error');
+      if (result.emailError) toast(`Email failed: ${result.emailError}`, 'error');
+      else toast('Test email sent.');
+      if (result.pushError) toast(`Push failed: ${result.pushError}`, 'error');
+      else if (result.subs > 0) toast(`Test push sent to ${result.subs} device${result.subs === 1 ? '' : 's'}.`);
     } catch (e) {
       toast((e as Error).message, 'error');
     } finally {

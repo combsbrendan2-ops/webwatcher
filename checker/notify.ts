@@ -1,7 +1,9 @@
-import { Resend } from 'resend';
 import { setVapidDetails, sendNotification } from 'web-push';
 import type { Alert } from '@/lib/types';
 import type { Notifier } from './run';
+import { sendEmailToOwner } from './email';
+
+export { sendEmailToOwner };
 
 export type PushSub = { endpoint: string; keys: { p256dh: string; auth: string } };
 
@@ -58,40 +60,19 @@ export function createNotifier(deps: NotifierDeps): Notifier {
   };
 }
 
-/** Real senders: Resend for email, web-push (VAPID) for push. Reads env at call time. */
+/** Real senders: SMTP or Resend for email (see ./email), web-push (VAPID) for push. Reads env at call time. */
 export function createEnvNotifier(listSubs: () => Promise<PushSub[]>, deleteSub: (endpoint: string) => Promise<void>): Notifier {
-  const resend = new Resend(process.env.RESEND_API_KEY);
   setVapidDetails(
     process.env.VAPID_SUBJECT!,
     process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
     process.env.VAPID_PRIVATE_KEY!,
   );
   return createNotifier({
-    sendEmail: async (subject, html) => {
-      const { error } = await resend.emails.send({
-        from: process.env.ALERT_FROM_EMAIL!,
-        to: process.env.ALLOWED_EMAIL!,
-        subject,
-        html,
-      });
-      if (error) throw new Error(error.message);
-    },
+    sendEmail: (subject, html) => sendEmailToOwner(subject, html),
     sendPush: async (sub, payload) => {
       await sendNotification(sub, payload);
     },
     listSubs,
     deleteSub,
   });
-}
-
-/** Plain email sender (Resend). Used by the daily digest. */
-export async function sendEmailToOwner(subject: string, html: string): Promise<void> {
-  const resend = new Resend(process.env.RESEND_API_KEY);
-  const { error } = await resend.emails.send({
-    from: process.env.ALERT_FROM_EMAIL!,
-    to: process.env.ALLOWED_EMAIL!,
-    subject,
-    html,
-  });
-  if (error) throw new Error(error.message);
 }

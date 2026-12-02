@@ -1,6 +1,7 @@
 import { runCheck } from './run';
 import { createServiceDb, createPushSubStore } from './db';
 import { createEnvNotifier } from './notify';
+import { emailConfig } from './email';
 import type { Fetcher } from '@/lib/types';
 
 const USER_AGENT =
@@ -20,7 +21,9 @@ function requireEnv(names: string[]) {
 }
 
 async function main() {
-  requireEnv(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'RESEND_API_KEY', 'ALERT_FROM_EMAIL', 'ALLOWED_EMAIL', 'NEXT_PUBLIC_VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT']);
+  requireEnv(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'NEXT_PUBLIC_VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT']);
+  const email = emailConfig();
+  if (email.kind === 'none') console.warn(`${email.reason} Alerts go to push only.`);
   const push = createPushSubStore();
   const summary = await runCheck({
     db: createServiceDb(),
