@@ -81,7 +81,7 @@ export async function runCheck(deps: RunDeps): Promise<RunSummary> {
           c.id,
           postings.map((p) => ({
             ...p,
-            is_priority: matchKeywords(`${p.title} ${p.location ?? ''}`, keywords).length > 0,
+            is_priority: matchKeywords(p.title, keywords).length > 0,
             is_baseline: false,
           })),
         );

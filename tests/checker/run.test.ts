@@ -109,6 +109,16 @@ describe('runCheck', () => {
     expect(sent.map((a) => a.title)).toEqual(['Quant Trader Intern']);
   });
 
+  it('keywords match the title only, not the location', async () => {
+    const fake = makeFakeDb({ companies: [company('c1', 'acme', true)], keywords: ['nyc'] });
+    const fetcher = routes({ [greenhouseUrl('acme')]: { body: jobsJson([{ id: 5, title: 'Office Manager', url: 'https://x/5' }]) } });
+    const { notifier, sent } = makeNotifier();
+    // jobsJson sets location to 'NYC', so this posting matches only through its location.
+    const summary = await runCheck(deps(fake.db, fetcher, notifier));
+    expect(summary.newPostings).toBe(1);
+    expect(sent).toEqual([]);
+  });
+
   it('a non-priority new posting is stored but not alerted', async () => {
     const fake = makeFakeDb({ companies: [company('c1', 'acme', true)], keywords: ['quant'] });
     const fetcher = routes({ [greenhouseUrl('acme')]: { body: jobsJson([{ id: 7, title: 'Office Manager', url: 'https://x/7' }]) } });
