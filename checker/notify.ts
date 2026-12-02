@@ -83,3 +83,15 @@ export function createEnvNotifier(listSubs: () => Promise<PushSub[]>, deleteSub:
     deleteSub,
   });
 }
+
+/** Plain email sender (Resend). Used by the daily digest. */
+export async function sendEmailToOwner(subject: string, html: string): Promise<void> {
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  const { error } = await resend.emails.send({
+    from: process.env.ALERT_FROM_EMAIL!,
+    to: process.env.ALLOWED_EMAIL!,
+    subject,
+    html,
+  });
+  if (error) throw new Error(error.message);
+}
