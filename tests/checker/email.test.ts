@@ -12,9 +12,9 @@ describe('emailConfig', () => {
     const c = emailConfig({ SMTP_HOST: 'smtp.office365.com', SMTP_PORT: '587', SMTP_USER: 'me@outlook.com', SMTP_PASS: 'p', ALERT_FROM_EMAIL: 'me@outlook.com', ALLOWED_EMAIL: 'other@x.com' });
     expect(c).toMatchObject({ host: 'smtp.office365.com', port: 587, secure: false, from: 'me@outlook.com', to: 'other@x.com' });
   });
-  it('prefers SMTP over Resend, falls back to Resend, and reports when neither is set', () => {
-    expect(emailConfig({ SMTP_USER: 'a', SMTP_PASS: 'b', RESEND_API_KEY: 'r' }).kind).toBe('smtp');
-    expect(emailConfig({ RESEND_API_KEY: 'r', ALERT_FROM_EMAIL: 'f', ALLOWED_EMAIL: 't' }).kind).toBe('resend');
-    expect(emailConfig({}).kind).toBe('none');
+  it('reports when SMTP is not set, naming only the SMTP variables', () => {
+    const c = emailConfig({ SMTP_USER: 'a' });
+    expect(c.kind).toBe('none');
+    if (c.kind === 'none') expect(c.reason).not.toMatch(/resend/i);
   });
 });

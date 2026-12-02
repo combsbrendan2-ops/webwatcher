@@ -30,7 +30,7 @@ Alerts and the daily digest are sent from your own mailbox over SMTP. With Gmail
 2. Create an app password at <https://myaccount.google.com/apppasswords> (name it "Job Tracker"). Google shows 16 letters; spaces don't matter.
 3. Set `SMTP_USER` to your Gmail address and `SMTP_PASS` to the app password.
 
-Gmail is the default (`smtp.gmail.com`, port 465). For other providers also set `SMTP_HOST` and `SMTP_PORT`, e.g. Outlook: `smtp.office365.com` / `587`; iCloud: `smtp.mail.me.com` / `587` (with an app-specific password). Mail goes to `ALLOWED_EMAIL`, or back to `SMTP_USER` if that's empty. Resend still works instead: set `RESEND_API_KEY` and `ALERT_FROM_EMAIL`.
+Gmail is the default (`smtp.gmail.com`, port 465). For other providers also set `SMTP_HOST` and `SMTP_PORT`, e.g. Outlook: `smtp.office365.com` / `587`; iCloud: `smtp.mail.me.com` / `587` (with an app-specific password). Mail goes to `ALLOWED_EMAIL`, or back to `SMTP_USER` if that's empty.
 
 ### 3. Vercel
 

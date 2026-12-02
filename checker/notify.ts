@@ -32,7 +32,7 @@ export function createNotifier(deps: NotifierDeps): Notifier {
   };
 }
 
-/** Real sender: SMTP or Resend, chosen from the environment (see ./email). */
+/** Real sender: SMTP, configured from the environment (see ./email). */
 export function createEnvNotifier(): Notifier {
   return createNotifier({ sendEmail: (subject, html) => sendEmailToOwner(subject, html) });
 }
