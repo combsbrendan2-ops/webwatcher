@@ -15,15 +15,11 @@ Stack: Next.js (App Router) on Vercel, Supabase (Postgres + magic-link auth), an
 ### 1. Supabase
 
 1. Create a project.
-2. Run the migrations in order in the SQL editor: `supabase/migrations/0001_init.sql`, then `supabase/migrations/0002_claim.sql`.
-3. Set the allow-listed account. Row-level security only lets this email read and write data:
-
-   ```sql
-   alter database postgres set app.allowed_email = 'you@example.com';
-   ```
-
-   Open a new session (or reconnect) after changing it.
-4. Row-level security is on, so the anon key can't read or write data. The app's server reads and writes with `SUPABASE_SERVICE_ROLE_KEY` (server-only, never sent to the browser).
+2. In the SQL editor, run each migration once, in order:
+   1. `supabase/migrations/0001_init.sql`: tables, row-level security, default settings
+   2. `supabase/migrations/0002_claim.sql`: the function that claims alerts so none is sent twice
+   3. `supabase/migrations/0003_deadline_contact.sql`: the Deadline and Contact columns
+3. From **Project Settings → API**, copy the project URL and the `service_role` key. The app's server and the checker both use the service role key, which bypasses row-level security. It is server-only and never sent to the browser. The anon key can't read or write any data.
 
 ### 2. Resend
 
@@ -41,10 +37,11 @@ Use the public key as `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and the private key as `VAP
 
 Import this repository and set the environment variables listed in `.env.example`:
 
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` (server only, never exposed to the browser)
-- `ALLOWED_EMAIL`, `APP_URL`
-- `APP_PASSWORD` (optional, recommended): requires a password to open the app
+- `NEXT_PUBLIC_SUPABASE_URL`: the project URL
+- `SUPABASE_SERVICE_ROLE_KEY`: the `service_role` key (server only, never exposed to the browser)
+- `APP_PASSWORD`: the password for opening the app (see **Access** below). Set it: without it, anyone with the URL can read and change your data.
+- `ALLOWED_EMAIL`: the address alerts and the daily digest are sent to
+- `APP_URL`: the deployed URL, e.g. `https://your-app.vercel.app`, used for links in notifications
 - `RESEND_API_KEY`, `ALERT_FROM_EMAIL`
 - `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
 
@@ -64,7 +61,9 @@ Keep the repository public so Actions minutes stay free. Run **Check** once with
 
 ## Access
 
-Set `APP_PASSWORD` to put the whole app, including `/api/push/subscribe`, behind a password. Signing in sets a 90-day, HTTP-only cookie; changing the password signs every device out. Without `APP_PASSWORD`, anyone with the URL can view and change data, so set it before storing anything sensitive.
+The app is protected by the password in the `APP_PASSWORD` environment variable. Every page and `/api/push/subscribe` redirects to `/login` until you enter it. Signing in sets a 90-day, HTTP-only cookie. To change the password, update `APP_PASSWORD` in Vercel and redeploy; every device is signed out.
+
+If `APP_PASSWORD` is empty, there is no login and anyone with the URL can view and change data.
 
 ## Local development
 
