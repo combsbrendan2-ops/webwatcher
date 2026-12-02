@@ -20,10 +20,10 @@ import {
 } from './actions';
 
 type Row = ApplicationRow & { id: string };
-const TEXT_FIELDS = ['company', 'role', 'category', 'location', 'link', 'next_step', 'notes'] as const;
+const TEXT_FIELDS = ['company', 'role', 'category', 'location', 'link', 'contact', 'next_step', 'notes'] as const;
 const FIELD_LABELS: Record<string, string> = {
   company: 'Company', role: 'Role', category: 'Category', location: 'Location', link: 'Link',
-  status: 'Status', applied_on: 'Applied', next_step: 'Next step', notes: 'Notes',
+  status: 'Status', applied_on: 'Applied', deadline: 'Deadline', contact: 'Contact', next_step: 'Next step', notes: 'Notes',
 };
 
 function EditableCell({
@@ -119,6 +119,10 @@ export default function Grid({ initialRows }: { initialRows: Row[] }) {
     helper.accessor('applied_on', {
       header: 'Applied',
       cell: (c) => <EditableCell type="date" value={c.getValue() ?? ''} onSave={(v) => patchRow(c.row.original.id, { applied_on: v || null })} />,
+    }),
+    helper.accessor('deadline', {
+      header: 'Deadline',
+      cell: (c) => <EditableCell type="date" value={c.getValue() ?? ''} onSave={(v) => patchRow(c.row.original.id, { deadline: v || null })} />,
     }),
     helper.display({
       id: 'delete',

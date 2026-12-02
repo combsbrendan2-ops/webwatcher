@@ -65,6 +65,8 @@ export interface ApplicationRow {
   link: string;
   status: ApplicationStatus;
   applied_on: string | null; // YYYY-MM-DD
+  deadline: string | null; // YYYY-MM-DD
+  contact: string;
   next_step: string;
   notes: string;
 }

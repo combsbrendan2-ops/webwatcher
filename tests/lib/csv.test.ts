@@ -4,12 +4,14 @@ import type { ApplicationRow } from '@/lib/types';
 
 const identity = {
   company: 'company', role: 'role', category: 'category', location: 'location', link: 'link',
-  status: 'status', applied_on: 'applied_on', next_step: 'next_step', notes: 'notes',
+  status: 'status', applied_on: 'applied_on', deadline: 'deadline', contact: 'contact',
+  next_step: 'next_step', notes: 'notes',
 } as const;
 
 const base: ApplicationRow = {
   company: 'Acme', role: 'Summer Analyst', category: 'Quant', location: 'NYC',
   link: 'https://example.com/jobs/1', status: 'applied', applied_on: '2026-12-02',
+  deadline: '2027-01-15', contact: 'recruiter@example.com',
   next_step: '', notes: '',
 };
 
@@ -55,5 +57,18 @@ describe('applications CSV', () => {
     const csv = `company,applied_on\nAcme,${raw}`;
     const { rows } = parseApplicationsCsv(csv, { company: 'company', applied_on: 'applied_on' });
     expect(rows[0].applied_on).toBe('2026-12-02');
+  });
+
+  it.each(['01/15/2027', '2027-01-15'])('parses deadline %s', (raw) => {
+    const csv = `company,deadline\nAcme,${raw}`;
+    const { rows } = parseApplicationsCsv(csv, { company: 'company', deadline: 'deadline' });
+    expect(rows[0].deadline).toBe('2027-01-15');
+  });
+
+  it('round-trips deadline and contact', () => {
+    const row = { ...base, deadline: null, contact: 'Jane, HR' };
+    const { rows, errors } = parseApplicationsCsv(toApplicationsCsv([row]), identity);
+    expect(errors).toEqual([]);
+    expect(rows[0]).toMatchObject({ deadline: null, contact: 'Jane, HR' });
   });
 });

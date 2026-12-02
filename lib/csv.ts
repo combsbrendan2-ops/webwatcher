@@ -16,8 +16,9 @@ const STATUS_ALIASES: Record<string, ApplicationStatus> = {
 };
 
 const FIELDS: (keyof ApplicationRow)[] = [
-  'company', 'role', 'category', 'location', 'link', 'status', 'applied_on', 'next_step', 'notes',
+  'company', 'role', 'category', 'location', 'link', 'status', 'applied_on', 'deadline', 'contact', 'next_step', 'notes',
 ];
+const DATE_FIELDS: (keyof ApplicationRow)[] = ['applied_on', 'deadline'];
 
 export function normalizeStatus(raw: string): ApplicationStatus | null {
   const key = raw.trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
@@ -53,7 +54,7 @@ export function parseApplicationsCsv(
   const rows: ApplicationRow[] = parsed.data.map((record, i) => {
     const row: ApplicationRow = {
       company: '', role: '', category: '', location: '', link: '',
-      status: 'not_started', applied_on: null, next_step: '', notes: '',
+      status: 'not_started', applied_on: null, deadline: null, contact: '', next_step: '', notes: '',
     };
     for (const [header, field] of Object.entries(mapping)) {
       const value = record[header] ?? '';
@@ -61,10 +62,10 @@ export function parseApplicationsCsv(
         const status = normalizeStatus(value);
         if (status) row.status = status;
         else if (value.trim()) errors.push(`Row ${i + 2}: unknown status "${value.trim()}", set to not_started`);
-      } else if (field === 'applied_on') {
+      } else if (DATE_FIELDS.includes(field)) {
         const date = normalizeDate(value);
-        if (date) row.applied_on = date;
-        else if (value.trim()) errors.push(`Row ${i + 2}: unparseable date "${value.trim()}", left empty`);
+        if (date) (row as unknown as Record<string, string | null>)[field] = date;
+        else if (value.trim()) errors.push(`Row ${i + 2}: unparseable ${field} "${value.trim()}", left empty`);
       } else if (FIELDS.includes(field)) {
         (row as unknown as Record<string, string>)[field] = value;
       }
@@ -77,6 +78,6 @@ export function parseApplicationsCsv(
 export function toApplicationsCsv(rows: ApplicationRow[]): string {
   return Papa.unparse({
     fields: FIELDS as string[],
-    data: rows.map((r) => FIELDS.map((f) => (f === 'applied_on' ? r.applied_on ?? '' : r[f] ?? ''))),
+    data: rows.map((r) => FIELDS.map((f) => (DATE_FIELDS.includes(f) ? (r[f] as string | null) ?? '' : r[f] ?? ''))),
   });
 }
