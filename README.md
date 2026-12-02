@@ -37,8 +37,10 @@ Use the public key as `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and the private key as `VAP
 
 Import this repository and set the environment variables listed in `.env.example`:
 
-- `NEXT_PUBLIC_SUPABASE_URL`: the project URL
-- `SUPABASE_SERVICE_ROLE_KEY`: the `service_role` key (server only, never exposed to the browser)
+- `SUPABASE_URL` (or `NEXT_PUBLIC_SUPABASE_URL`): the project URL
+- `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`): the server key, never exposed to the browser
+
+If you connected Supabase through Vercel's Supabase integration, it sets these for you under one of those names; the app accepts either.
 - `APP_PASSWORD`: the password for opening the app (see **Access** below). Set it: without it, anyone with the URL can read and change your data.
 - `ALLOWED_EMAIL`: the address alerts and the daily digest are sent to
 - `APP_URL`: the deployed URL, e.g. `https://your-app.vercel.app`, used for links in notifications
