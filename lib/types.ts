@@ -42,3 +42,29 @@ export interface Alert {
   body: string;
   url: string;
 }
+
+export const APPLICATION_STATUSES = [
+  'not_started',
+  'applied',
+  'online_assessment',
+  'interview',
+  'final_round',
+  'offer',
+  'rejected',
+  'withdrawn',
+] as const;
+
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
+export interface ApplicationRow {
+  id?: string;
+  company: string;
+  role: string;
+  category: string;
+  location: string;
+  link: string;
+  status: ApplicationStatus;
+  applied_on: string | null; // YYYY-MM-DD
+  next_step: string;
+  notes: string;
+}
