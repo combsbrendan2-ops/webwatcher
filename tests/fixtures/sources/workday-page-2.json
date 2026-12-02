@@ -1,0 +1,30 @@
+{
+ "total": 25,
+ "jobPostings": [
+  {
+   "title": "Role 20",
+   "externalPath": "/job/Remote/Role-20_R-0020",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 21",
+   "externalPath": "/job/Remote/Role-21_R-0021",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 22",
+   "externalPath": "/job/Remote/Role-22_R-0022",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 23",
+   "externalPath": "/job/Remote/Role-23_R-0023",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 24",
+   "externalPath": "/job/Remote/Role-24_R-0024",
+   "locationsText": "Remote"
+  }
+ ]
+}

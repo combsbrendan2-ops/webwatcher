@@ -1,0 +1,105 @@
+{
+ "total": 25,
+ "jobPostings": [
+  {
+   "title": "Role 0",
+   "externalPath": "/job/Remote/Role-0_R-0000",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 1",
+   "externalPath": "/job/Remote/Role-1_R-0001",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 2",
+   "externalPath": "/job/Remote/Role-2_R-0002",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 3",
+   "externalPath": "/job/Remote/Role-3_R-0003",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 4",
+   "externalPath": "/job/Remote/Role-4_R-0004",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 5",
+   "externalPath": "/job/Remote/Role-5_R-0005",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 6",
+   "externalPath": "/job/Remote/Role-6_R-0006",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 7",
+   "externalPath": "/job/Remote/Role-7_R-0007",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 8",
+   "externalPath": "/job/Remote/Role-8_R-0008",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 9",
+   "externalPath": "/job/Remote/Role-9_R-0009",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 10",
+   "externalPath": "/job/Remote/Role-10_R-0010",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 11",
+   "externalPath": "/job/Remote/Role-11_R-0011",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 12",
+   "externalPath": "/job/Remote/Role-12_R-0012",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 13",
+   "externalPath": "/job/Remote/Role-13_R-0013",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 14",
+   "externalPath": "/job/Remote/Role-14_R-0014",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 15",
+   "externalPath": "/job/Remote/Role-15_R-0015",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 16",
+   "externalPath": "/job/Remote/Role-16_R-0016",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 17",
+   "externalPath": "/job/Remote/Role-17_R-0017",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 18",
+   "externalPath": "/job/Remote/Role-18_R-0018",
+   "locationsText": "Remote"
+  },
+  {
+   "title": "Role 19",
+   "externalPath": "/job/Remote/Role-19_R-0019",
+   "locationsText": "Remote"
+  }
+ ]
+}

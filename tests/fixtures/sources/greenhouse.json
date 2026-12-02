@@ -1,0 +1,4 @@
+{"jobs":[
+ {"id":1001,"title":"Quant Analyst","location":{"name":"New York, NY"},"absolute_url":"https://boards.greenhouse.io/acme/jobs/1001"},
+ {"id":1002,"title":"Software Engineer","location":{"name":"Remote"},"absolute_url":"https://boards.greenhouse.io/acme/jobs/1002"}
+]}
