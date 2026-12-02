@@ -4,7 +4,7 @@ import { Card, CardHeader } from '@/components/ui/Card';
 import PageHeader from '@/components/ui/PageHeader';
 import KeywordsEditor from './KeywordsEditor';
 import DigestForm from './DigestForm';
-import PushToggle from './PushToggle';
+import EmailTest from './EmailTest';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Settings' };
@@ -22,7 +22,7 @@ export default async function SettingsPage() {
       <PageHeader title="Settings" description="Alerts, keywords and the daily digest." />
       <div className="flex max-w-3xl flex-col gap-6">
         <Card>
-          <CardHeader title="Priority keywords" description="A new posting whose title matches one of these alerts you immediately by email and push. They also flag portal changes." />
+          <CardHeader title="Priority keywords" description="A new posting whose title matches one of these alerts you immediately by email. They also flag portal changes." />
           <KeywordsEditor initial={(keywords ?? []).map((k) => k.term)} />
         </Card>
         <Card>
@@ -30,8 +30,8 @@ export default async function SettingsPage() {
           <DigestForm hour={settings?.digest_hour ?? 8} timezone={settings?.timezone ?? 'America/New_York'} />
         </Card>
         <Card>
-          <CardHeader title="Notifications" description="Instant alerts for priority matches." />
-          <PushToggle />
+          <CardHeader title="Email alerts" description="Priority matches are emailed as soon as the checker finds them." />
+          <EmailTest />
         </Card>
       </div>
     </div>

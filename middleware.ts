@@ -17,6 +17,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   // Everything except the login page, Next internals and public static files the
-  // PWA needs before signing in (service worker, manifest, icons).
-  matcher: ['/((?!login|_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/).*)'],
+  // installed app needs before signing in (manifest, icons).
+  matcher: ['/((?!login|_next/static|_next/image|favicon.ico|manifest.webmanifest|icons/).*)'],
 };

@@ -101,21 +101,3 @@ export function createServiceDb(): CheckerDb {
     },
   };
 }
-
-/** Push subscription store for the checker's notifier (service role). */
-export function createPushSubStore() {
-  const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-    auth: { persistSession: false },
-  });
-  return {
-    async listSubs() {
-      const { data, error } = await sb.from('push_subscriptions').select('endpoint, p256dh, auth');
-      if (error) throw new Error(error.message);
-      return (data ?? []).map((s) => ({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }));
-    },
-    async deleteSub(endpoint: string) {
-      const { error } = await sb.from('push_subscriptions').delete().eq('endpoint', endpoint);
-      if (error) throw new Error(error.message);
-    },
-  };
-}

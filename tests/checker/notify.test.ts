@@ -1,28 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { createNotifier, type PushSub } from '@/checker/notify';
+import { createNotifier } from '@/checker/notify';
 import type { Alert } from '@/lib/types';
 
 const alert = (title: string, url = 'https://example.com/job'): Alert => ({ kind: 'posting', title, body: 'NYC', url });
-const sub = (endpoint: string): PushSub => ({ endpoint, keys: { p256dh: 'p', auth: 'a' } });
 
-function setup(opts: { subs?: PushSub[]; pushError?: (s: PushSub) => unknown; emailError?: boolean } = {}) {
+function setup(opts: { emailError?: boolean } = {}) {
   const emails: { subject: string; html: string }[] = [];
-  const pushes: { endpoint: string; payload: string }[] = [];
-  const deleted: string[] = [];
   const notifier = createNotifier({
     sendEmail: async (subject, html) => {
-      if (opts.emailError) throw new Error('resend down');
+      if (opts.emailError) throw new Error('smtp down');
       emails.push({ subject, html });
     },
-    sendPush: async (s, payload) => {
-      const err = opts.pushError?.(s);
-      if (err) throw err;
-      pushes.push({ endpoint: s.endpoint, payload });
-    },
-    listSubs: async () => opts.subs ?? [],
-    deleteSub: async (endpoint) => { deleted.push(endpoint); },
   });
-  return { notifier, emails, pushes, deleted };
+  return { notifier, emails };
 }
 
 describe('createNotifier', () => {
@@ -39,54 +29,21 @@ describe('createNotifier', () => {
     expect(emails[0].subject).toBe('🔔 Quant Trader Intern');
   });
 
-  it('sends one push per subscription per alert with a JSON payload', async () => {
-    const { notifier, pushes } = setup({ subs: [sub('e1'), sub('e2')] });
-    await notifier.sendAlerts([alert('A', 'https://x/a')]);
-    expect(pushes).toHaveLength(2);
-    expect(JSON.parse(pushes[0].payload)).toEqual({ title: 'A', body: 'NYC', url: 'https://x/a' });
+  it('escapes HTML in titles and links', async () => {
+    const { notifier, emails } = setup();
+    await notifier.sendAlerts([alert('<b>x</b>', 'https://x/?a=1&b=2')]);
+    expect(emails[0].html).toContain('&lt;b&gt;x&lt;/b&gt;');
+    expect(emails[0].html).toContain('a=1&amp;b=2');
   });
 
   it('sends nothing for empty alerts', async () => {
-    const { notifier, emails, pushes } = setup({ subs: [sub('e1')] });
+    const { notifier, emails } = setup();
     await notifier.sendAlerts([]);
     expect(emails).toEqual([]);
-    expect(pushes).toEqual([]);
   });
 
-  it('Review Focus 4: an expired subscription (410) is deleted and email is still sent', async () => {
-    const expired = sub('gone');
-    const { notifier, emails, deleted } = setup({
-      subs: [expired],
-      pushError: () => Object.assign(new Error('gone'), { statusCode: 410 }),
-    });
-    await notifier.sendAlerts([alert('A')]);
-    expect(deleted).toEqual(['gone']);
-    expect(emails).toHaveLength(1);
-  });
-
-  it('a 404 subscription is also deleted', async () => {
-    const { notifier, deleted } = setup({
-      subs: [sub('missing')],
-      pushError: () => Object.assign(new Error('nf'), { statusCode: 404 }),
-    });
-    await notifier.sendAlerts([alert('A')]);
-    expect(deleted).toEqual(['missing']);
-  });
-
-  it('Review Focus 4: a 500 on one push does not stop other pushes or the email', async () => {
-    const { notifier, emails, pushes, deleted } = setup({
-      subs: [sub('bad'), sub('good')],
-      pushError: (s) => (s.endpoint === 'bad' ? Object.assign(new Error('boom'), { statusCode: 500 }) : undefined),
-    });
-    await notifier.sendAlerts([alert('A')]);
-    expect(pushes.map((p) => p.endpoint)).toEqual(['good']);
-    expect(deleted).toEqual([]);
-    expect(emails).toHaveLength(1);
-  });
-
-  it('an email failure does not stop pushes', async () => {
-    const { notifier, pushes } = setup({ subs: [sub('e1')], emailError: true });
-    await notifier.sendAlerts([alert('A')]);
-    expect(pushes).toHaveLength(1);
+  it('surfaces an email failure so the run is marked failed', async () => {
+    const { notifier } = setup({ emailError: true });
+    await expect(notifier.sendAlerts([alert('A')])).rejects.toThrow('smtp down');
   });
 });

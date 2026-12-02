@@ -1,5 +1,5 @@
 import { runCheck } from './run';
-import { createServiceDb, createPushSubStore } from './db';
+import { createServiceDb } from './db';
 import { createEnvNotifier } from './notify';
 import { emailConfig } from './email';
 import type { Fetcher } from '@/lib/types';
@@ -21,14 +21,13 @@ function requireEnv(names: string[]) {
 }
 
 async function main() {
-  requireEnv(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'NEXT_PUBLIC_VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT']);
+  requireEnv(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']);
   const email = emailConfig();
-  if (email.kind === 'none') console.warn(`${email.reason} Alerts go to push only.`);
-  const push = createPushSubStore();
+  if (email.kind === 'none') throw new Error(email.reason);
   const summary = await runCheck({
     db: createServiceDb(),
     fetcher,
-    notifier: createEnvNotifier(push.listSubs, push.deleteSub),
+    notifier: createEnvNotifier(),
     now: () => new Date(),
   });
   console.log('check summary', JSON.stringify(summary));
