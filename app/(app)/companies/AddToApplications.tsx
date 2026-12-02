@@ -1,21 +1,37 @@
 'use client';
 
 import { useState } from 'react';
+import { Check, Plus } from 'lucide-react';
+import Button from '@/components/ui/Button';
+import { useToast } from '@/components/ui/Toast';
 import { createApplication } from '../applications/actions';
 
-export default function AddToApplications({ company, title, url }: { company: string; title: string; url: string }) {
-  const [done, setDone] = useState(false);
+export default function AddToApplications({ company, title, url, location, tracked }: {
+  company: string; title: string; url: string; location?: string | null; tracked?: boolean;
+}) {
+  const [state, setState] = useState<'idle' | 'busy' | 'done'>(tracked ? 'done' : 'idle');
+  const toast = useToast();
+  if (state === 'done') {
+    return <span className="inline-flex h-7 items-center gap-1 px-2 text-xs text-success"><Check className="size-3.5" /> Tracking</span>;
+  }
   return (
-    <button
-      type="button"
-      disabled={done}
-      className="border px-2 py-0.5 text-xs disabled:opacity-50"
+    <Button
+      size="sm"
+      className="h-7 px-2.5 text-xs"
+      loading={state === 'busy'}
       onClick={async () => {
-        await createApplication({ company, role: title, link: url, status: 'not_started' });
-        setDone(true);
+        setState('busy');
+        try {
+          await createApplication({ company, role: title, link: url, location: location ?? '', status: 'not_started' });
+          setState('done');
+          toast(`Added ${title} to applications.`);
+        } catch (e) {
+          setState('idle');
+          toast(`Couldn't add: ${(e as Error).message}`, 'error');
+        }
       }}
     >
-      {done ? 'Added' : 'Add to applications'}
-    </button>
+      {state !== 'busy' && <Plus className="size-3.5" />} Track
+    </Button>
   );
 }

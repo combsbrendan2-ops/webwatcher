@@ -2,7 +2,8 @@
 
 A private, single-user job application tracker:
 
-- **Applications**: a sheet-style table with inline editing, sort, search, filters, and CSV import/export.
+- **Overview**: pipeline by status, key numbers, upcoming deadlines, priority matches, and source health at a glance.
+- **Applications**: a sheet-style table with inline editing, sort, search, status filters, and CSV import/export. Keyboard: `/` searches, `n` adds a row.
 - **Watchlist**: companies on Greenhouse, Lever, Ashby, SmartRecruiters, Workday, or any careers page. New postings that match your keywords alert you right away; the rest go into a daily digest.
 - **Closed portals**: pages watched for changes. A change that contains a priority word (`apply`, `open`, `now accepting`) or one of your keywords alerts you.
 - **Alerts**: email (Resend) and macOS/iOS web push (installed as a Home Screen / Dock app).
@@ -22,7 +23,7 @@ Stack: Next.js (App Router) on Vercel, Supabase (Postgres + magic-link auth), an
    ```
 
    Open a new session (or reconnect) after changing it.
-4. Row-level security is on, so the anon key can't read or write data. Until login is re-added, the app's data access needs a server-side path (see "Current state" below).
+4. Row-level security is on, so the anon key can't read or write data. The app's server reads and writes with `SUPABASE_SERVICE_ROLE_KEY` (server-only, never sent to the browser).
 
 ### 2. Resend
 
@@ -43,6 +44,7 @@ Import this repository and set the environment variables listed in `.env.example
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY` (server only, never exposed to the browser)
 - `ALLOWED_EMAIL`, `APP_URL`
+- `APP_PASSWORD` (optional, recommended): requires a password to open the app
 - `RESEND_API_KEY`, `ALERT_FROM_EMAIL`
 - `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
 
@@ -60,9 +62,9 @@ Keep the repository public so Actions minutes stay free. Run **Check** once with
 2. Open it from the Dock, then go to **Settings → Enable push on this device** and allow notifications.
 3. **Send test notification** should show a macOS notification. Clicking it opens the app.
 
-## Current state
+## Access
 
-Login is removed for now: the app has no auth gate, so anyone with the URL can view and change its pages. Re-add an auth check before storing anything sensitive. The `/api/push/subscribe` route has the same gap.
+Set `APP_PASSWORD` to put the whole app, including `/api/push/subscribe`, behind a password. Signing in sets a 90-day, HTTP-only cookie; changing the password signs every device out. Without `APP_PASSWORD`, anyone with the URL can view and change data, so set it before storing anything sensitive.
 
 ## Local development
 

@@ -29,6 +29,7 @@ export async function addCompany(name: string, careersUrl: string): Promise<AddC
     careersUrl,
   );
   revalidatePath('/companies');
+  revalidatePath('/');
   return result;
 }
 
@@ -37,4 +38,5 @@ export async function removeCompany(id: string): Promise<void> {
   const { error } = await supabase.from('companies').delete().eq('id', id);
   if (error) throw new Error(error.message);
   revalidatePath('/companies');
+  revalidatePath('/');
 }

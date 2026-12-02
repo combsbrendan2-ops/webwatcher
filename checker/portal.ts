@@ -26,6 +26,15 @@ export function diffSnippet(before: string, after: string, max = 300): { before:
   };
 }
 
-export function isPriorityPortalChange(newText: string, keywords: string[]): boolean {
-  return matchKeywords(newText, [...PRIORITY_WORDS, ...keywords]).length > 0;
+/**
+ * A change is priority when a priority word or keyword appears in the new text. When the
+ * previous text is known, only terms that are newly present count: most careers pages
+ * always say "apply" or "open" somewhere, and that alone shouldn't alert on every edit.
+ */
+export function isPriorityPortalChange(newText: string, keywords: string[], oldText?: string): boolean {
+  const terms = [...PRIORITY_WORDS, ...keywords];
+  const now = matchKeywords(newText, terms);
+  if (oldText === undefined) return now.length > 0;
+  const before = new Set(matchKeywords(oldText, terms).map((t) => t.toLowerCase()));
+  return now.some((t) => !before.has(t.toLowerCase()));
 }

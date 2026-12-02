@@ -17,11 +17,13 @@
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-table": "^8.21.3",
     "cheerio": "^1.2.0",
+    "lucide-react": "^0.468.0",
     "next": "15.5.29",
     "papaparse": "^5.7.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "resend": "^6.41.0",
+    "server-only": "^0.0.1",
     "web-push": "^4.0.0"
   },
   "devDependencies": {

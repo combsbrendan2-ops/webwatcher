@@ -2,8 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { shouldSendDigest, buildDigest, type DigestSettings } from './digest';
 import { sendEmailToOwner } from './notify';
 import type { Alert } from '@/lib/types';
+import { UNHEALTHY_AT } from '@/lib/health';
 
-const UNHEALTHY_AT = 3;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 
 // Joined relations come back as an object or a one-element array depending on the FK; normalize.

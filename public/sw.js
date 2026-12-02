@@ -17,13 +17,13 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'Job Tracker', {
       body: data.body || '',
-      data: { url: data.url || '/applications' },
+      data: { url: data.url || '/' },
     }),
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || '/applications';
+  const url = (event.notification.data && event.notification.data.url) || '/';
   event.waitUntil(self.clients.openWindow(url));
 });

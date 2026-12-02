@@ -108,7 +108,7 @@ export async function runCheck(deps: RunDeps): Promise<RunSummary> {
       } else {
         const snippet = diffSnippet(p.last_snippet ?? '', text);
         await db.recordPortalResult(p.id, {
-          ok: true, hash, text, snippet, isPriority: isPriorityPortalChange(text, keywords),
+          ok: true, hash, text, snippet, isPriority: isPriorityPortalChange(text, keywords, p.last_snippet ?? undefined),
         });
         summary.portalChanges++;
       }

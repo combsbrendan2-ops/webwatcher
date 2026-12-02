@@ -50,4 +50,11 @@ describe('isPriorityPortalChange', () => {
   it('treats a user keyword as priority', () => {
     expect(isPriorityPortalChange('Quant roles posted', ['quant'])).toBe(true);
   });
+
+  it('with the previous text, only newly present terms count', () => {
+    const before = 'Apply here when roles open. Applications closed for 2027.';
+    expect(isPriorityPortalChange('Apply here when roles open. Applications closed for 2028.', [], before)).toBe(false);
+    expect(isPriorityPortalChange('Apply here when roles open. Now accepting applications for 2027.', [], before)).toBe(true);
+    expect(isPriorityPortalChange('Apply here when roles open. Quant roles posted.', ['quant'], before)).toBe(true);
+  });
 });
