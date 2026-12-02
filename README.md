@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Job Tracker
 
-## Getting Started
+A private, single-user job application tracker:
 
-First, run the development server:
+- **Applications**: a sheet-style table with inline editing, sort, search, filters, and CSV import/export.
+- **Watchlist**: companies on Greenhouse, Lever, Ashby, SmartRecruiters, Workday, or any careers page. New postings that match your keywords alert you right away; the rest go into a daily digest.
+- **Closed portals**: pages watched for changes. A change that contains a priority word (`apply`, `open`, `now accepting`) or one of your keywords alerts you.
+- **Alerts**: email (Resend) and macOS/iOS web push (installed as a Home Screen / Dock app).
+
+Stack: Next.js (App Router) on Vercel, Supabase (Postgres + magic-link auth), and a standalone checker that runs in GitHub Actions every 5 minutes. Designed to cost $0/month on free tiers.
+
+## Setup
+
+### 1. Supabase
+
+1. Create a project.
+2. Run the migrations in order in the SQL editor: `supabase/migrations/0001_init.sql`, then `supabase/migrations/0002_claim.sql`.
+3. Set the allow-listed account. Row-level security only lets this email read and write data:
+
+   ```sql
+   alter database postgres set app.allowed_email = 'you@example.com';
+   ```
+
+   Open a new session (or reconnect) after changing it.
+4. Under Authentication → URL configuration, set the Site URL to your app URL (`APP_URL`). Magic-link email is enabled by default.
+
+### 2. Resend
+
+Create an API key. Use a verified sending domain, or the sandbox sender while testing. The value you choose goes in `ALERT_FROM_EMAIL`.
+
+### 3. Web push keys
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx web-push generate-vapid-keys
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Use the public key as `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and the private key as `VAPID_PRIVATE_KEY`. Set `VAPID_SUBJECT` to a `mailto:` address you control.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 4. Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Import this repository and set the environment variables listed in `.env.example`:
 
-## Learn More
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (server only, never exposed to the browser)
+- `ALLOWED_EMAIL`, `APP_URL`
+- `RESEND_API_KEY`, `ALERT_FROM_EMAIL`
+- `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
 
-To learn more about Next.js, take a look at the following resources:
+### 5. GitHub Actions secrets
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The checker and digest workflows (`.github/workflows/check.yml`, `digest.yml`) read these repository secrets:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `ALERT_FROM_EMAIL`, `ALLOWED_EMAIL`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
 
-## Deploy on Vercel
+Keep the repository public so Actions minutes stay free. Run **Check** once with *Run workflow* to confirm a green run and a summary line in the log.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 6. Install on your Mac
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Open the app in Safari and choose **File → Add to Dock**.
+2. Open it from the Dock, sign in with the magic link, then go to **Settings → Enable push on this device** and allow notifications.
+3. **Send test notification** should show a macOS notification. Clicking it opens the app.
+
+## Local development
+
+```bash
+cp .env.example .env.local   # fill in values
+npm install
+npm run dev
+npm test                     # Vitest
+npm run check                # run one checker pass locally (needs the checker env vars)
+npm run digest              # run the digest logic (sends only when due)
+```
+
+## Operational notes
+
+- GitHub may delay scheduled runs, sometimes by many minutes. The checker uses a `concurrency` group so overlapping runs queue, and alerts are claimed atomically so a delayed run never sends a duplicate.
+- The first check of each company records a baseline and sends no alerts, so adding a company does not flood you with its existing postings.
+- A source that fails three times in a row is flagged on the Companies page and in the digest.
+- On public repositories, GitHub disables scheduled workflows after 60 days without repository activity. Re-enable them from the Actions tab if the checker stops running.

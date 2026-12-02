@@ -14,7 +14,13 @@ const fetcher: Fetcher = (url, init) =>
     signal: AbortSignal.timeout(20_000),
   });
 
+function requireEnv(names: string[]) {
+  const missing = names.filter((n) => !process.env[n]);
+  if (missing.length) throw new Error(`Missing environment variables: ${missing.join(', ')}`);
+}
+
 async function main() {
+  requireEnv(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'RESEND_API_KEY', 'ALERT_FROM_EMAIL', 'ALLOWED_EMAIL', 'NEXT_PUBLIC_VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT']);
   const push = createPushSubStore();
   const summary = await runCheck({
     db: createServiceDb(),
