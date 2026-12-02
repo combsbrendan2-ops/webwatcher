@@ -36,28 +36,43 @@ function EditableCell({
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
+  // Enter/blur can both fire for one edit (the input unmounts); save at most once per edit.
+  const doneRef = useRef(false);
+  const start = () => { doneRef.current = false; setDraft(value); setEditing(true); };
+  const finish = (next: string) => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    setEditing(false);
+    if (next !== value) onSave(next);
+  };
   if (!editing) {
     return (
-      <button type="button" className="w-full min-w-24 text-left" onClick={() => { setDraft(value); setEditing(true); }}>
+      <button type="button" className="w-full min-w-24 text-left" onClick={start}>
         {value || <span className="text-gray-400">—</span>}
       </button>
     );
   }
-  const commit = () => { setEditing(false); if (draft !== value) onSave(draft); };
-  const common = { autoFocus: true, className: 'w-full border px-1', value: draft, onBlur: commit };
   if (type === 'select') {
     return (
-      <select {...common} onChange={(e) => { setDraft(e.target.value); setEditing(false); onSave(e.target.value); }}>
+      <select autoFocus className="w-full border px-1" value={draft}
+        onChange={(e) => finish(e.target.value)}
+        onBlur={() => finish(draft)}>
         {options!.map((o) => <option key={o} value={o}>{o.replace(/_/g, ' ')}</option>)}
       </select>
     );
   }
   return (
     <input
-      {...common}
+      autoFocus
       type={type}
+      className="w-full border px-1"
+      value={draft}
       onChange={(e) => setDraft(e.target.value)}
-      onKeyDown={(e) => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') { setDraft(value); setEditing(false); } }}
+      onBlur={() => finish(draft)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') finish(draft);
+        if (e.key === 'Escape') { doneRef.current = true; setDraft(value); setEditing(false); }
+      }}
     />
   );
 }
