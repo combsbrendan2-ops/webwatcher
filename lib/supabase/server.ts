@@ -15,7 +15,7 @@ export async function getServerSupabase() {
           try {
             cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
           } catch {
-            // Called from a Server Component; middleware refreshes the session.
+            // Called from a Server Component; no middleware session refresh anymore.
           }
         },
       },

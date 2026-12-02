@@ -22,7 +22,7 @@ Stack: Next.js (App Router) on Vercel, Supabase (Postgres + magic-link auth), an
    ```
 
    Open a new session (or reconnect) after changing it.
-4. Under Authentication → URL configuration, set the Site URL to your app URL (`APP_URL`). Magic-link email is enabled by default.
+4. Row-level security is on, so the anon key can't read or write data. Until login is re-added, the app's data access needs a server-side path (see "Current state" below).
 
 ### 2. Resend
 
@@ -57,8 +57,12 @@ Keep the repository public so Actions minutes stay free. Run **Check** once with
 ### 6. Install on your Mac
 
 1. Open the app in Safari and choose **File → Add to Dock**.
-2. Open it from the Dock, sign in with the magic link, then go to **Settings → Enable push on this device** and allow notifications.
+2. Open it from the Dock, then go to **Settings → Enable push on this device** and allow notifications.
 3. **Send test notification** should show a macOS notification. Clicking it opens the app.
+
+## Current state
+
+Login is removed for now: the app has no auth gate, so anyone with the URL can view and change its pages. Re-add an auth check before storing anything sensitive. The `/api/push/subscribe` route has the same gap.
 
 ## Local development
 
